@@ -1,0 +1,18 @@
+# Node
+node_modules/
+dist/
+# Java / Gradle / Maven
+target/
+build/
+.gradle/
+*.class
+# IDE
+.idea/
+.vscode/
+*.iml
+# OS
+.DS_Store
+Thumbs.db
+# env
+.env
+*.local
