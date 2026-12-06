@@ -16,3 +16,6 @@ Thumbs.db
 # env
 .env
 *.local
+
+# ローカル設定（パスワード等）
+application-local.yml

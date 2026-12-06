@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: bihin-kanri
+  config:
+    # DB パスワードなどローカル専用の設定（Git 管理対象外）
+    import: optional:classpath:application-local.yml
+  datasource:
+    url: jdbc:mysql://localhost:3306/bihin_kanri?serverTimezone=Asia/Tokyo&characterEncoding=UTF-8
+    username: root
+    password: ${DB_PASSWORD:}
+  sql:
+    init:
+      # schema.sql / data.sql は自動実行しない（手動で実行する）
+      mode: never
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+server:
+  port: 8080
+  servlet:
+    session:
+      # 30分間操作がない場合はセッション無効（要件定義書 非機能要件）
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: strict

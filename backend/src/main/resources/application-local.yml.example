@@ -1,0 +1,5 @@
+# このファイルを application-local.yml という名前でコピーし、パスワードを設定してください。
+# application-local.yml は .gitignore で除外されています。
+spring:
+  datasource:
+    password: ここにMySQLのrootパスワード
