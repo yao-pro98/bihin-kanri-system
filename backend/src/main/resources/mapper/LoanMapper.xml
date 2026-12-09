@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yaopro98.bihin.loan.LoanMapper">
+
+    <insert id="insert">
+        INSERT INTO loans (item_id, user_id, planned_start_date, planned_return_date, purpose, status)
+        VALUES (#{itemId}, #{userId}, #{plannedStartDate}, #{plannedReturnDate}, #{purpose}, 'REQUESTED')
+    </insert>
+
+    <select id="findByUserId" resultType="com.yaopro98.bihin.loan.LoanDto">
+        SELECT
+            l.loan_id,
+            l.item_id,
+            i.item_code,
+            i.item_name,
+            l.planned_start_date,
+            l.planned_return_date,
+            l.purpose,
+            l.status,
+            l.reject_reason,
+            l.lent_at,
+            l.returned_at,
+            l.created_at
+        FROM loans l
+        JOIN items i ON l.item_id = i.item_id
+        WHERE l.user_id = #{userId}
+        ORDER BY l.created_at DESC, l.loan_id DESC
+    </select>
+
+    <select id="countActiveByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM loans
+        WHERE user_id = #{userId}
+          AND status IN ('REQUESTED', 'APPROVED', 'ON_LOAN')
+    </select>
+
+    <select id="countOverdueByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM loans
+        WHERE user_id = #{userId}
+          AND status = 'ON_LOAN'
+          AND planned_return_date &lt; #{today}
+    </select>
+
+    <!-- 期間の重なり：既存の開始日 <= 新しい返却日 かつ 既存の返却日 >= 新しい開始日 -->
+    <select id="countOverlapping" resultType="int">
+        SELECT COUNT(*)
+        FROM loans
+        WHERE item_id = #{itemId}
+          AND status IN ('APPROVED', 'ON_LOAN')
+          AND planned_start_date &lt;= #{returnDate}
+          AND planned_return_date &gt;= #{startDate}
+    </select>
+
+    <update id="cancel">
+        UPDATE loans
+        SET status = 'CANCELED'
+        WHERE loan_id = #{loanId}
+          AND user_id = #{userId}
+          AND status = 'REQUESTED'
+    </update>
+
+</mapper>

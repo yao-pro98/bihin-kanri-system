@@ -38,6 +38,21 @@ INSERT INTO items (item_code, item_name, category_id, room_id, status, note) VAL
 ('OT-001', '延長コード 5m', 5, 3, 'AVAILABLE', NULL),
 ('OT-002', 'ワイヤレスマイク', 5, 3, 'DISABLED',  '紛失のため利用停止');
 
+-- ページング確認用の追加データ（1ページ20件のため、合計21件以上にする）
+INSERT INTO items (item_code, item_name, category_id, room_id, status, note) VALUES
+('PJ-003', 'プロジェクター 小型', 1, 1, 'AVAILABLE', NULL),
+('SC-002', '大型スクリーン 100インチ', 1, 3, 'AVAILABLE', '設置に2名必要'),
+('PC-004', 'ノートPC 14インチ', 2, 1, 'AVAILABLE', '充電器付属'),
+('PC-005', 'ノートPC 14インチ', 2, 1, 'AVAILABLE', '充電器付属'),
+('PC-006', 'ワイヤレスマウス', 2, 1, 'AVAILABLE', NULL),
+('PC-007', 'モバイルWi-Fiルーター', 2, 2, 'AVAILABLE', NULL),
+('CM-003', '三脚', 3, 4, 'AVAILABLE', NULL),
+('CM-004', 'ウェブカメラ', 3, 2, 'AVAILABLE', NULL),
+('TL-003', 'デジタルマルチメーター', 4, 2, 'AVAILABLE', NULL),
+('TL-004', '工具セット', 4, 2, 'REPAIR', 'ドライバーが一部欠品'),
+('OT-003', 'ホワイトボード（移動式）', 5, 3, 'AVAILABLE', NULL),
+('OT-004', 'ポータブルスピーカー', 5, 4, 'AVAILABLE', NULL);
+
 -- 貸出（各ステータスのサンプル）
 INSERT INTO loans (item_id, user_id, planned_start_date, planned_return_date, purpose, status, reject_reason, approved_by, approved_at, lent_at, returned_at) VALUES
 -- 申請中

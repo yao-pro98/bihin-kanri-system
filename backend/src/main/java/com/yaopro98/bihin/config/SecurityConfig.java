@@ -24,6 +24,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
  * - セッション（Cookie）による認証
  * - /api/auth/login 以外の API はログイン必須
  * - /api/admin/** は管理者（ADMIN）のみ
+ * - /api/loans/** は一般ユーザー（USER）のみ
  */
 @Configuration
 @EnableWebSecurity
@@ -40,6 +41,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/login", "/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/loans/**").hasRole("USER")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
             // 未ログイン時はログイン画面へのリダイレクトではなく 401 を返す

@@ -7,7 +7,8 @@ interface AuthContextValue {
   user: LoginUser | null;
   /** 起動時のログイン状態確認中かどうか */
   loading: boolean;
-  login: (loginId: string, password: string) => Promise<void>;
+  /** ログインし、ログインしたユーザーを返す */
+  login: (loginId: string, password: string) => Promise<LoginUser>;
   logout: () => Promise<void>;
 }
 
@@ -28,7 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (loginId: string, password: string) => {
-    setUser(await authApi.login(loginId, password));
+    const loggedIn = await authApi.login(loginId, password);
+    setUser(loggedIn);
+    return loggedIn;
   };
 
   const logout = async () => {

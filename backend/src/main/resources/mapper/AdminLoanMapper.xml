@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yaopro98.bihin.admin.AdminLoanMapper">
+
+    <sql id="selectLoan">
+        SELECT
+            l.loan_id,
+            l.item_id,
+            i.item_code,
+            i.item_name,
+            l.user_id,
+            u.login_id,
+            u.user_name,
+            l.planned_start_date,
+            l.planned_return_date,
+            l.purpose,
+            l.status,
+            l.reject_reason,
+            a.user_name AS approver_name,
+            l.approved_at,
+            l.lent_at,
+            l.returned_at,
+            l.created_at
+        FROM loans l
+        JOIN items i ON l.item_id = i.item_id
+        JOIN users u ON l.user_id = u.user_id
+        LEFT JOIN users a ON l.approved_by = a.user_id
+    </sql>
+
+    <!-- 貸出一覧（承認待ちは申請の古い順、それ以外は新しい順） -->
+    <select id="findAll" resultType="com.yaopro98.bihin.admin.AdminLoanDto">
+        <include refid="selectLoan"/>
+        <where>
+            <if test="status != null">
+                l.status = #{status}
+            </if>
+            <if test="overdueOnly">
+                AND l.status = 'ON_LOAN'
+                AND l.planned_return_date &lt; #{today}
+            </if>
+        </where>
+        <choose>
+            <when test="status == 'REQUESTED'">
+                ORDER BY l.created_at, l.loan_id
+            </when>
+            <when test="status == 'ON_LOAN' or overdueOnly">
+                ORDER BY l.planned_return_date, l.loan_id
+            </when>
+            <otherwise>
+                ORDER BY l.created_at DESC, l.loan_id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="findById" resultType="com.yaopro98.bihin.admin.AdminLoanDto">
+        <include refid="selectLoan"/>
+        WHERE l.loan_id = #{loanId}
+    </select>
+
+    <update id="approve">
+        UPDATE loans
+        SET status = 'APPROVED', approved_by = #{adminId}, approved_at = NOW()
+        WHERE loan_id = #{loanId} AND status = 'REQUESTED'
+    </update>
+
+    <update id="reject">
+        UPDATE loans
+        SET status = 'REJECTED', approved_by = #{adminId}, approved_at = NOW(), reject_reason = #{reason}
+        WHERE loan_id = #{loanId} AND status = 'REQUESTED'
+    </update>
+
+    <update id="lend">
+        UPDATE loans
+        SET status = 'ON_LOAN', lent_at = NOW()
+        WHERE loan_id = #{loanId} AND status = 'APPROVED'
+    </update>
+
+    <update id="returnItem">
+        UPDATE loans
+        SET status = 'RETURNED', returned_at = NOW()
+        WHERE loan_id = #{loanId} AND status = 'ON_LOAN'
+    </update>
+
+    <!-- ダッシュボード（F12） -->
+    <select id="countDashboard" resultType="com.yaopro98.bihin.admin.DashboardDto">
+        SELECT
+            (SELECT COUNT(*) FROM loans WHERE status = 'REQUESTED') AS requested_count,
+            (SELECT COUNT(*) FROM loans WHERE status = 'APPROVED')  AS approved_count,
+            (SELECT COUNT(*) FROM loans WHERE status = 'ON_LOAN')   AS on_loan_count,
+            (SELECT COUNT(*) FROM loans WHERE status = 'ON_LOAN' AND planned_return_date &lt; #{today}) AS overdue_count,
+            (SELECT COUNT(*) FROM items WHERE status = 'AVAILABLE') AS available_item_count,
+            (SELECT COUNT(*) FROM items WHERE status &lt;&gt; 'DISABLED') AS total_item_count
+    </select>
+
+</mapper>

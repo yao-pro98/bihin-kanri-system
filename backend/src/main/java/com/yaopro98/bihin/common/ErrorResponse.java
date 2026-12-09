@@ -1,4 +1,4 @@
-package com.yaopro98.bihin.auth;
+package com.yaopro98.bihin.common;
 
 /**
  * エラーレスポンス

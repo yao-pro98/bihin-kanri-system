@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yaopro98.bihin.master.MasterMapper">
+
+    <select id="findCategories" resultType="com.yaopro98.bihin.master.OptionDto">
+        SELECT category_id AS id, category_name AS name
+        FROM categories
+        ORDER BY display_order, category_id
+    </select>
+
+    <select id="findRooms" resultType="com.yaopro98.bihin.master.OptionDto">
+        SELECT room_id AS id, room_name AS name
+        FROM rooms
+        ORDER BY room_id
+    </select>
+
+</mapper>

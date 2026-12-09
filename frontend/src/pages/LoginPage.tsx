@@ -8,7 +8,10 @@ export default function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  const from = (location.state as { from?: string } | null)?.from;
+
+  /** ログイン後の移動先：元の画面があればそこへ、なければ管理者はダッシュボード、一般ユーザーは備品一覧 */
+  const destination = (role: string) => from ?? (role === 'ADMIN' ? '/admin' : '/');
 
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
@@ -17,7 +20,7 @@ export default function LoginPage() {
 
   // ログイン済みならトップへ
   if (user) {
-    return <Navigate to={from} replace />;
+    return <Navigate to={destination(user.role)} replace />;
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -29,8 +32,8 @@ export default function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await login(loginId, password);
-      navigate(from, { replace: true });
+      const loggedIn = await login(loginId, password);
+      navigate(destination(loggedIn.role), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ログインに失敗しました');
     } finally {

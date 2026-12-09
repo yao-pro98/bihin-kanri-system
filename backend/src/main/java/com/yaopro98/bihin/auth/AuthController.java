@@ -22,6 +22,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
+import com.yaopro98.bihin.common.ErrorResponse;
+
 /**
  * 認証 API（F01 ログイン・ログアウト）
  * ログアウト（POST /api/auth/logout）は SecurityConfig で設定している。

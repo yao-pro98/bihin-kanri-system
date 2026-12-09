@@ -3,20 +3,95 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.yaopro98.bihin.item.ItemMapper">
 
-    <!-- 備品一覧（利用停止を除く） -->
-    <select id="findAll" resultType="com.yaopro98.bihin.item.ItemDto">
+    <sql id="selectItem">
         SELECT
             i.item_id,
             i.item_code,
             i.item_name,
+            i.category_id,
+            i.room_id,
             c.category_name,
             r.room_name,
-            i.status
+            i.status,
+            i.note
         FROM items i
         JOIN categories c ON i.category_id = c.category_id
         JOIN rooms r ON i.room_id = r.room_id
-        WHERE i.status &lt;&gt; 'DISABLED'
+    </sql>
+
+    <!-- 検索条件（F02） -->
+    <sql id="searchWhere">
+        <where>
+            <if test="includeDisabled == false">
+                i.status &lt;&gt; 'DISABLED'
+            </if>
+            <if test="keywordForLike != null">
+                AND (i.item_name LIKE CONCAT('%', #{keywordForLike}, '%')
+                     OR i.item_code LIKE CONCAT('%', #{keywordForLike}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND i.category_id = #{categoryId}
+            </if>
+            <if test="roomId != null">
+                AND i.room_id = #{roomId}
+            </if>
+            <if test="status != null">
+                AND i.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.yaopro98.bihin.item.ItemDto">
+        <include refid="selectItem"/>
+        <include refid="searchWhere"/>
         ORDER BY i.item_code
+        <if test="limit != null">
+            LIMIT #{limit} OFFSET #{offset}
+        </if>
     </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM items i
+        <include refid="searchWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.yaopro98.bihin.item.ItemDto">
+        <include refid="selectItem"/>
+        WHERE i.item_id = #{itemId}
+    </select>
+
+    <select id="countByItemCode" resultType="int">
+        SELECT COUNT(*)
+        FROM items
+        WHERE item_code = #{itemCode}
+        <if test="excludeItemId != null">
+            AND item_id &lt;&gt; #{excludeItemId}
+        </if>
+    </select>
+
+    <insert id="insert">
+        INSERT INTO items (item_code, item_name, category_id, room_id, status, note)
+        VALUES (#{form.itemCode}, #{form.itemName}, #{form.categoryId}, #{form.roomId}, #{form.status}, #{form.note})
+    </insert>
+
+    <update id="update">
+        UPDATE items
+        SET item_code   = #{form.itemCode},
+            item_name   = #{form.itemName},
+            category_id = #{form.categoryId},
+            room_id     = #{form.roomId},
+            status      = #{form.status},
+            note        = #{form.note}
+        WHERE item_id = #{itemId}
+    </update>
+
+    <!-- 備品ステータス更新（貸出登録・返却登録時） -->
+    <update id="updateStatus">
+        UPDATE items
+        SET status = #{toStatus}
+        WHERE item_id = #{itemId}
+          AND status = #{fromStatus}
+    </update>
 
 </mapper>
